@@ -22,6 +22,8 @@ Version 5.35, 25 November 2026
 
 Store ordered pages and their embedded illustrations alongside the text of a library book. Existing books retain their original text.
 
+For a manual upgrade, [run the standalone migration](migrations/5.35_library_pages.sql) in the game database.
+
 ```sql
 ALTER TABLE `library` ADD COLUMN `pages` MEDIUMTEXT DEFAULT NULL;
 ```
