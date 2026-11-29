@@ -194,6 +194,8 @@
 	qdel(src)
 
 /datum/stationtrauma_overmap/space/proc/station_clearance_required(datum/stationtrauma_overmap_site/space/site)
+	if(istype(site, /datum/stationtrauma_overmap_site/space/nukeops_base))
+		return FALSE
 	var/datum/stationtrauma_overmap_sector/space/home = sector
 	return istype(home) && (istype(site, /datum/stationtrauma_overmap_site/space/docking_target) || home.is_station_berth(site))
 
@@ -260,6 +262,18 @@
 	vars_and_tooltips_map = list(
 		"SHIP" = "will be replaced with the requesting ship: its transponder callsign, or an unknown vessel.",
 	)
+
+/// Warn players on the station of an unauthorized approach. The caller must HTML-encode interpolated names.
+/proc/stationtrauma_announce_hostile_approach(message)
+	var/announcement = create_announcement_div("[span_bold("Диспетчерская станции")]<br>[message]", "red")
+	for(var/mob/recipient as anything in GLOB.player_list)
+		var/turf/position = get_turf(recipient)
+		if(isnewplayer(recipient) || !position || !is_station_level(position.z))
+			continue
+		to_chat(recipient, announcement)
+		// The siren must play immediately even if announcement TTS is unavailable.
+		if(!HAS_TRAIT(recipient, TRAIT_DEAF) && recipient.client?.prefs.read_preference(/datum/preference/toggle/sound_announcements))
+			SEND_SOUND(recipient, sound('sound/effects/siren.ogg'))
 
 /datum/stationtrauma_overmap/space/proc/cancel_station_docking()
 	var/datum/stationtrauma_station_docking_request/request = get_station_docking_request()

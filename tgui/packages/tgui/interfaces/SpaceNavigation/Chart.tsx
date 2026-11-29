@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from 'tgui-core/components';
+import type { BooleanLike } from 'tgui-core/react';
 
 import { useApproachClock } from './Descent';
 import {
+  BiosignatureGlyph,
   JumpPointGlyph,
   PlanetGlyph,
   ShipGlyph,
@@ -12,6 +14,7 @@ import {
 } from './DisplayArt';
 import {
   type ChartData,
+  contactName,
   distanceLabel,
   type FiringSector,
   type LandingPad,
@@ -60,10 +63,12 @@ export type MuzzleFlash = {
   id: string;
   heading: number;
   color?: string | null;
+  plasma?: BooleanLike;
 };
 
 type Props = {
   data: ChartData;
+  station?: boolean;
   zoom: number;
   firingSector?: FiringSector;
   firingSectors?: FiringSector[];
@@ -92,6 +97,7 @@ export function Chart({
   onSite,
   selectableSites,
   onPad,
+  station = false,
   zoom,
   hoveredTarget,
 }: Props) {
@@ -109,6 +115,9 @@ export function Chart({
   const own = point(data.x, data.y);
   const aim = aimPoint && point(aimPoint.x, aimPoint.y);
   const disabled = !!(data.preparing || data.relocating);
+  const centreLabel = station
+    ? 'Центрировать на станции'
+    : 'Центрировать на корабле';
 
   useEffect(() => {
     const release = () => {
@@ -164,8 +173,8 @@ export function Chart({
         <Button
           compact
           icon="crosshairs"
-          tooltip="Центрировать на корабле"
-          aria-label="Центрировать на корабле"
+          tooltip={centreLabel}
+          aria-label={centreLabel}
           onClick={() => setPan({ x: 0, y: 0 })}
         />
       </div>
@@ -567,7 +576,7 @@ export function Chart({
               className={`SpaceNavigation__marker ${contact.id === focusedContact ? 'is-selected' : ''} ${hoveredTarget === `contact:${contact.id}` ? 'is-hovered' : ''}`}
               role="button"
               tabIndex={0}
-              aria-label={`Контакт ${contact.id} · ${contact.identity?.callsign || 'Неопознанное судно'}`}
+              aria-label={`${contact.fauna ? 'Биосигнатура' : 'Контакт'} ${contact.id} · ${contactName(contact)}`}
               aria-pressed={contact.id === focusedContact}
               onClick={(event) => {
                 onContact(contact.id);
@@ -584,7 +593,7 @@ export function Chart({
                 }
               }}
             >
-              <title>{`К${contact.id} · ${contact.identity?.callsign || 'Неопознанное судно'} · ${Math.floor(contact.age)} с`}</title>
+              <title>{`К${contact.id} · ${contactName(contact)} · ${Math.floor(contact.age)} с`}</title>
               <circle cx={p.x} cy={p.y} r={13} fill="transparent" />
               <circle
                 className="nav-marker-focus"
@@ -593,27 +602,31 @@ export function Chart({
                 r="10"
                 pointerEvents="none"
               />
-              <circle
-                cx={p.x}
-                cy={p.y}
-                r={5}
-                fill="none"
-                stroke={
+              <g
+                transform={`translate(${p.x} ${p.y})`}
+                color={
                   contact.id === focusedContact
                     ? '#edc587'
                     : contact.age >= 20
                       ? '#6e7664'
-                      : '#d2a46a'
+                      : contact.fauna
+                        ? '#9cdcb1'
+                        : '#d2a46a'
                 }
-              />
+              >
+                {contact.fauna ? (
+                  <BiosignatureGlyph dead={!!contact.fauna.dead} />
+                ) : (
+                  <circle r={5} fill="none" stroke="currentColor" />
+                )}
+              </g>
               <text
                 className="nav-object-label nav-chart-label nav-chart-label--contact"
                 x={p.x + 12}
                 y={p.y + 4}
                 pointerEvents="none"
               >
-                К{contact.id}
-                {contact.identity ? ` / ${contact.identity.callsign}` : ' / ?'}
+                К{contact.id} / {contactName(contact, '?')}
               </text>
               {contact.id === focusedContact &&
                 contact.vx !== undefined &&
@@ -665,14 +678,16 @@ export function Chart({
           style={{ color: '#c4e9d7' }}
         >
           <circle
-            r={data.dock_range * scale}
+            r={(station ? data.sensor_range : data.dock_range) * scale}
             fill="none"
             stroke="#a6d4c3"
             strokeWidth=".5"
             strokeOpacity=".35"
             strokeDasharray="2 5"
           >
-            <title>Дальность стыковки и посадки</title>
+            <title>
+              {station ? 'Дальность импульса' : 'Дальность стыковки и посадки'}
+            </title>
           </circle>
           {!!data.shield_up && (
             <circle
@@ -685,20 +700,42 @@ export function Chart({
               <title>Щит поднят</title>
             </circle>
           )}
-          <g transform={`rotate(${data.course})`}>
-            <ShipGlyph />
-          </g>
+          {!station && (
+            <g transform={`rotate(${data.course})`}>
+              <ShipGlyph />
+            </g>
+          )}
           {muzzleFlashes?.map((flash) => (
             <g key={flash.id} transform={`rotate(${flash.heading})`}>
-              <path
-                className="ShipWeapons__muzzle-flash"
-                d="M0 -15 L-5 -22 L-2 -21 L0 -34 L2 -21 L5 -23 Z"
-                fill={flash.color ?? '#fff3ae'}
-                stroke={flash.color ?? '#ff9344'}
-                strokeWidth={1.5}
-              >
-                <title>Выстрел орудия</title>
-              </path>
+              <title>Выстрел орудия</title>
+              {flash.plasma ? (
+                <g transform="translate(0 -15)">
+                  <path
+                    className="ShipWeapons__muzzle-flash"
+                    d="M0 1 Q-3.5 -1 -2 -6 L0 -17 L2 -6 Q3.5 -1 0 1Z"
+                    fill="#fff5ff"
+                    stroke="#c18be1"
+                    strokeWidth={1.5}
+                  />
+                  <path
+                    className="ShipWeapons__plasma-fronts"
+                    d="M3.5 -8.3 A6 2 -12 1 0 5.8 -7.4 M4.6 -16.3 A8.5 2.5 -12 1 0 8.2 -15"
+                    fill="none"
+                    stroke="#ca94ff"
+                    strokeWidth={1.2}
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </g>
+              ) : (
+                <path
+                  className="ShipWeapons__muzzle-flash"
+                  d="M0 -15 L-5 -22 L-2 -21 L0 -34 L2 -21 L5 -23 Z"
+                  fill={flash.color ?? '#fff3ae'}
+                  stroke={flash.color ?? '#ff9344'}
+                  strokeWidth={1.5}
+                />
+              )}
             </g>
           ))}
         </g>

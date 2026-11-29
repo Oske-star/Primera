@@ -49,6 +49,10 @@
 		return UI_CLOSE
 	return overmap_console_status(user, ..())
 
+/// Publish all mounts that fired together after the initial fire action returned.
+/obj/machinery/computer/stationtrauma_weapon_console/proc/update_salvo_display()
+	SStgui.update_uis(src)
+
 /obj/machinery/computer/stationtrauma_weapon_console/ui_data(mob/user)
 	var/obj/docking_port/mobile/stationtrauma_space/vessel = current_vessel()
 	var/datum/stationtrauma_overmap/space/map = vessel?.overmap
@@ -68,7 +72,12 @@
 			status = "low_power"
 		if(!isnull(gun.last_shot_time) && world.time - gun.last_shot_time <= 1 SECONDS)
 			var/obj/projectile/bullet/stationtrauma_kinetic/round_type = gun.projectile_type
-			muzzle_flashes += list(list("id" = "[REF(gun)]-[gun.last_shot_time]", "heading" = gun.last_shot_heading, "color" = initial(round_type.plot_color)))
+			muzzle_flashes += list(list(
+				"id" = "[REF(gun)]-[gun.last_shot_time]",
+				"heading" = gun.last_shot_heading,
+				"color" = initial(round_type.plot_color),
+				"plasma" = ispath(round_type, /obj/projectile/bullet/stationtrauma_kinetic/energy/plasma),
+			))
 		weapons += list(list(
 			"id" = REF(gun),
 			"name" = gun.name,

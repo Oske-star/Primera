@@ -207,6 +207,9 @@
 			balloon_alert(user, rounds_fired ? "очередь прервана" : "выстрел недоступен")
 			break
 		rounds_fired++
+		// The fire action publishes the first volley. Group later rounds from all mounts on this console.
+		if(rounds_fired > 1 && length(console.open_uis))
+			addtimer(CALLBACK(console, TYPE_PROC_REF(/obj/machinery/computer/stationtrauma_weapon_console, update_salvo_display)), 0, TIMER_UNIQUE)
 		if(index < burst_size && (!ammo_type || shells))
 			sleep(0.3 SECONDS)
 		else
@@ -261,15 +264,19 @@
 	if(get_dist(user, sound_origin) > SOUND_RANGE)
 		user.playsound_local(get_turf(console), firing_sound, 60, TRUE, pressure_affected = FALSE)
 	var/local_angle = WRAP(angle - map.course + dir2angle(map.vessel.preferred_direction), 0, 360)
+	show_muzzle_flash(muzzle, local_angle)
+	round.fire(local_angle)
+	last_shot_time = world.time
+	last_shot_heading = angle
+	return TRUE
+
+/// Show the discharge along the outgoing projectile's deck-space heading.
+/obj/machinery/stationtrauma_autocannon/proc/show_muzzle_flash(turf/muzzle, local_angle)
 	var/obj/effect/projectile/muzzle/flash = new muzzle_flash_type(muzzle)
 	flash.turn_to(local_angle)
 	flash.set_light(2, 3, muzzle_flash_color)
 	QDEL_IN(flash, PROJECTILE_TRACER_DURATION)
-	round.fire(local_angle)
-	last_shot_time = world.time
-	last_shot_heading = angle
-	SStgui.update_uis(console)
-	return TRUE
+	return flash
 
 /** Inside the hull, the loading tray feeds the gun across a sealed panel. */
 /obj/machinery/stationtrauma_autocannon_loader

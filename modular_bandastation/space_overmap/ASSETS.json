@@ -3,6 +3,14 @@
 	"scope": "Non-audio maps, imported icons and generated previews introduced or modified by space-overmap modules. Embedded code and existing referenced assets retain their original notices.",
 	"assets": [
 		{
+			"path": "modular_bandastation/space_overmap/icons/space_worm.dmi",
+			"sha256": "79167cef627457103e0faa52fd48db0dc27b0c68fbc78e0f01d1fdae2dec656b",
+			"license": "CC-BY-SA-3.0",
+			"authors": ["OpenAI image generation for BandaStation"],
+			"source": null,
+			"changes": "Original space worm artwork reduced to a pixel palette and animated in eight north-facing 96x192 frames."
+		},
+		{
 			"path": "modular_bandastation/space_overmap/icons/bluespace_tunnel.dmi",
 			"sha256": "6a930708ab31418e937924ddddd0fa5e7b808f891509e90fecb906f8321d19f2",
 			"license": "CC-BY-SA-3.0",
@@ -12,11 +20,11 @@
 		},
 		{
 			"path": "modular_bandastation/space_overmap/icons/nt_patrol_areas.dmi",
-			"sha256": "7eabfbc11064776f41135835879b5624c2ce73e46b4c6dca443f165a77412087",
+			"sha256": "19dc1ba27cc76a60726d7a908d7d416f1305b1e42831f20b52581e0092bfaf3a",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["BandaStation contributors"],
 			"source": null,
-			"changes": "Original mapper icons for the NT patrol destroyer's compartments."
+			"changes": "Original mapper icons for ship compartments, including the Syndicate shuttle's reactor room."
 		},
 		{
 			"path": "modular_bandastation/space_overmap/icons/wallcloset.dmi",

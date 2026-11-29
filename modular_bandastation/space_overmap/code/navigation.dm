@@ -22,9 +22,10 @@
 	preparing = TRUE
 	connection = new(owner, 1, WEST)
 	prepare_flight_berth()
-	return ..()
+	return ..(TRUE)
 
 /datum/stationtrauma_overmap/space/Destroy()
+	clear_biosignature_course()
 	QDEL_LIST_ASSOC_VAL(planet_surveys)
 	chosen_pads = null
 	QDEL_NULL(planet_flight)
@@ -85,6 +86,7 @@
 		return
 	var/datum/stationtrauma_overmap_site/space/target = sites[selected_destination]
 	if(selected_destination && (QDELETED(target) || (target.host && !knows_site(target))))
+		clear_biosignature_course()
 		selected_destination = null
 		prepared_site = null
 		cancel_station_docking()
@@ -104,6 +106,7 @@
 /datum/stationtrauma_overmap/space/proc/listen()
 	next_listen = world.time + 2 SECONDS
 	observe_ships(sensor_range, passive = TRUE, tracked_reach = fire_control_sensor_range())
+	observe_biosignatures(sensor_range / 2, "passive")
 
 /** Nominal drive load distinguishes powered manoeuvres from unpowered drift. */
 /datum/stationtrauma_overmap/space/detection_signature()
@@ -215,6 +218,8 @@
 		return sail()
 
 /datum/stationtrauma_overmap/space/stop(reason = "Корабль остановлен")
+	if(biosignature_waypoint)
+		clear_biosignature_course()
 	cancel_jump()
 	throttle = 0
 	maneuver_direction = NONE
@@ -233,23 +238,26 @@
  *
  * Arguments:
  * * damping - Deceleration per second that acts whatever the engines do
+ * * acceleration - Acceleration available from the engines at the time of the step or forecast
+ * * speed_limit - Maximum powered speed for manual flight at that same time
  */
-/datum/stationtrauma_overmap/space/proc/thrust_step(seconds, available, direction, heading, vx, vy, damping = 0)
-	var/change_x = sin(heading) * available - vx
-	var/change_y = cos(heading) * available - vy
-	var/acceleration = get_braking_acceleration()
+/datum/stationtrauma_overmap/space/proc/thrust_step(seconds, available, direction, heading, vx, vy, damping = 0, acceleration = get_braking_acceleration(), speed_limit = (autopilot || braking) ? 0 : max_speed())
+	var/heading_x = sin(heading)
+	var/heading_y = cos(heading)
+	var/change_x = heading_x * available - vx
+	var/change_y = heading_y * available - vy
 	if(!autopilot && !braking)
-		var/forward_speed = sin(heading) * vx + cos(heading) * vy
+		var/forward_speed = heading_x * vx + heading_y * vy
 		var/budget = acceleration * seconds
 		var/forward_change = clamp(available - forward_speed, -budget, budget)
 		var/side_change = budget * (!!(direction & EAST) - !!(direction & WEST))
 		var/requested = sqrt(forward_change ** 2 + side_change ** 2)
 		var/budget_scale = requested > budget ? budget / requested : 1
-		var/next_x = vx + (sin(heading) * forward_change + cos(heading) * side_change) * budget_scale
-		var/next_y = vy + (cos(heading) * forward_change - sin(heading) * side_change) * budget_scale
+		var/next_x = vx + (heading_x * forward_change + heading_y * side_change) * budget_scale
+		var/next_y = vy + (heading_y * forward_change - heading_x * side_change) * budget_scale
 		var/next_speed = sqrt(next_x ** 2 + next_y ** 2)
 		// Permit steering at the cap, and preserve existing drift after engine damage.
-		var/limit = max(max_speed(), sqrt(vx ** 2 + vy ** 2))
+		var/limit = max(speed_limit, sqrt(vx ** 2 + vy ** 2))
 		var/scale = next_speed > limit ? limit / next_speed : 1
 		change_x = next_x * scale - vx
 		change_y = next_y * scale - vy
@@ -289,11 +297,14 @@
 	var/available = braking ? 0 : get_target_speed()
 	var/damping = drift_damping()
 	var/rate = turn_rate()
+	// Hardware and power do not change during a synchronous forecast.
+	var/acceleration = get_braking_acceleration()
+	var/speed_limit = (autopilot || braking) ? 0 : max_speed()
 	// Forecast holds the current order; future autopilot decisions and collisions can change it.
 	for(var/second in 1 to 60)
 		var/turn = WRAP(ordered_course - heading + 180, 0, 360) - 180
 		heading = WRAP(heading + clamp(turn, -rate, rate), 0, 360)
-		var/list/step = thrust_step(1, available, maneuver_direction, heading, vx, vy, damping)
+		var/list/step = thrust_step(1, available, maneuver_direction, heading, vx, vy, damping, acceleration, speed_limit)
 		x += step[1]
 		y += step[2]
 		vx = step[3]
@@ -310,6 +321,8 @@
 	if(.)
 		if(id != previous_destination)
 			cancel_station_docking()
+			rescue_bearing = null
+		clear_biosignature_course()
 		prepared_site = sites[id]
 
 /** Leave virtual docks in place; planetary departures first return the real hull to its flight berth. */
@@ -325,7 +338,9 @@
 		return TRUE
 	if(!propulsion_available() || arrival_pending || relocating)
 		return FALSE
-	return ..()
+	. = ..()
+	if(.)
+		rescue_bearing = null
 
 /**
  * Cast off from the current berth or hull, then engage the helm.
@@ -409,6 +424,7 @@
 		end_approach()
 		stop("Расстыковка прервана")
 		return FALSE
+	vessel.on_departure()
 	if(!QDELETED(slot) && slot.hangar)
 		slot.show_hangar_glow()
 	slot?.clear_berth()
@@ -463,6 +479,10 @@
 		slot.play_hangar_shutters()
 	return TRUE
 
+/// Called after a successful departure from a berth.
+/obj/docking_port/mobile/stationtrauma_space/proc/on_departure()
+	return
+
 /** The approach must still own the berth and have propulsion at each commit point. */
 /datum/stationtrauma_overmap/space/proc/departure_gangway_valid(datum/stationtrauma_overmap_site/space/site, obj/docking_port/stationary/stationtrauma_space_station/standard/slot, obj/docking_port/stationary/stationtrauma_space_site/standard/berth, revision)
 	if(QDELETED(site) || docked != site || site.docking_owner != src || site.berth != slot || QDELETED(slot) || slot.active_berth != berth || QDELETED(berth) || !length(berth.gangways))
@@ -473,6 +493,7 @@
 /datum/stationtrauma_overmap/space/arrive(datum/stationtrauma_overmap_site/site)
 	if(autopilot && can_arrive(site))
 		stop("Точка назначения достигнута: [site_label(site)]")
+		report_rescue_bearing(site)
 	arrival_pending = FALSE
 
 /** Resolve the berth for the selected object, keeping that object selected throughout docking. */
@@ -574,6 +595,7 @@
 	var/list/diagnostic = list()
 	var/ready = FALSE
 	var/physical_docking = site.landing || site.physical_docking
+	var/datum/stationtrauma_overmap_site/space/distress/casualty/rescue = site
 	var/obj/docking_port/stationary/target_berth = site.berth
 	var/datum/callback/before_takeoff
 	if(controlled || hangar)
@@ -598,12 +620,16 @@
 			diagnostic["reason"] = "причал стал недоступен во время сближения"
 		if(approached && target_berth)
 			connection.direction = !physical_docking && site.ruin_id ? REVERSE_DIR(target_berth.dir) : WEST
+			if(istype(rescue))
+				connection.direction = rescue.passage_direction(rescue.rescue_turf(), get_turf(target_berth))
 			if(physical_docking)
 				ready = relocate(target_berth, before_takeoff)
 				if(!ready)
 					diagnostic["reason"] = standard_berth?.preflight_problem || "перемещение к месту стыковки не выполнено"
 			else
-				ready = connection.connect(target_berth, budget, FALSE, 1, 1) && connection.activate(budget, CALLBACK(src, PROC_REF(can_dock), site, revision))
+				// Castaways can drift all the way to the last tile. Keep the borders of their shared rescue level traversable.
+				var/link_borders = !istype(site, /datum/stationtrauma_overmap_site/space/distress)
+				ready = connection.connect(target_berth, budget, FALSE, 1, 1) && connection.activate(budget, CALLBACK(src, PROC_REF(can_dock), site, revision), link_borders)
 	catch(var/exception/failure)
 		diagnostic["reason"] = "ошибка при выполнении манёвра"
 		stack_trace("Space prototype docking failed: [failure]")
@@ -635,6 +661,8 @@
 			else if(slot)
 				var/reason = diagnostic["reason"] || "сближение прервано"
 				status = "Стыковка [slot.dock_class] отменена: [reason]"
+			else if(istype(site, /datum/stationtrauma_overmap_site/space/nukeops_berth/eva))
+				status = "Внешняя высадка отменена: площадка перекрыта или сближение прервано"
 			else
 				status = "Стыковка не выполнена: переход перекрыт"
 		return FALSE
@@ -650,6 +678,7 @@
 	pos_x = site.pos_x
 	pos_y = site.pos_y
 	status = (site.landing || hangar) ? "Посадка: [site.name]" : "Стыковка: [site.name]"
+	report_rescue_bearing(site)
 	// the station hears which berth a hull has come to; ships set at their berths before the round are not news
 	if(slot && is_station_level(slot.z) && SSticker.HasRoundStarted())
 		minor_announce("Причал «[site.name]» — прибытие: [public_ship_label()].", "Диспетчерская станции")
