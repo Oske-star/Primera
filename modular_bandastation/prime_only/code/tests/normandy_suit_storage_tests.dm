@@ -374,13 +374,13 @@
 		start = get_step(landing, SOUTHWEST)
 		stance = get_step(start, SOUTHWEST)
 	else
-		// A five-tile throw plus two characters needs the entire seven-tile test room.
+		// Extend the lane through both walls while keeping the test room sealed against spacewind.
 		if(!istype(stance, /turf/closed/indestructible) || !istype(landing, /turf/closed/indestructible))
 			TEST_FAIL("Expected the test room's indestructible walls at either end of the punch lane")
 			return
 		opened_walls = list(stance, landing)
 		for(var/turf/wall as anything in opened_walls)
-			wall.ChangeTurf(/turf/open/indestructible)
+			wall.ChangeTurf(/turf/open/indestructible/airblock)
 
 	var/mob/living/carbon/human/wearer = allocate(/mob/living/carbon/human/consistent, stance)
 	wearer.equipOutfit(outfit)
