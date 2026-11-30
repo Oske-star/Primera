@@ -401,7 +401,8 @@
 	if(victim.throwing || victim.loc != landing || wearer.loc != stance)
 		TEST_FAIL("Punch landed at [victim.x],[victim.y] instead of [landing.x],[landing.y], or moved the wearer")
 
-/datum/unit_test/normandy_power_punch/Destroy()
+// Restore the walls before the test harness refills the room's open turfs with air.
+/datum/unit_test/normandy_power_punch/restore_atmos()
 	for(var/turf/tile as anything in opened_walls)
 		tile.ChangeTurf(/turf/closed/indestructible)
 	opened_walls = null
