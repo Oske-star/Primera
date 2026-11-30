@@ -55,7 +55,9 @@
 	var/file_key = md5(clip_key)
 	var/input_path = "data/telephone-audio/[file_key].source"
 	var/output_path = "data/telephone-audio/[file_key].ogg"
-	var/converted = fcopy(clip, input_path) && apply_sound_effects(list(GET_SINGLETON(/datum/singleton/sound_effect/radio)), input_path, output_path)
+	var/datum/singleton/sound_effect/radio/radio_filter = GET_SINGLETON(/datum/singleton/sound_effect/radio)
+	var/filter_arguments = {"-filter:a "[radio_filter.ffmpeg_arguments]""}
+	var/converted = fcopy(clip, input_path) && apply_sound_effects(filter_arguments, input_path, output_path)
 	fdel(input_path)
 	if(!converted)
 		fdel(output_path)
