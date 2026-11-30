@@ -117,10 +117,14 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 		return
 
 	var/original_message = message
-	message = get_message_mods(message, message_mods)
-	saymode = SSradio.get_available_say_mode(src, message_mods[RADIO_KEY])
-	if(!forced && (isnull(saymode) || saymode.allows_custom_say_emotes))
-		message = check_for_custom_say_emote(message, message_mods)
+	var/datum/callback/literal_speech_check = message_mods[LITERAL_SPEECH_CHECK]
+	if(literal_speech_check)
+		message_mods -= LITERAL_SPEECH_CHECK
+	else
+		message = get_message_mods(message, message_mods)
+		saymode = SSradio.get_available_say_mode(src, message_mods[RADIO_KEY])
+		if(!forced && (isnull(saymode) || saymode.allows_custom_say_emotes))
+			message = check_for_custom_say_emote(message, message_mods)
 
 	if(!message)
 		return
@@ -134,7 +138,7 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 		return
 
 	// dead is the only state you can never emote
-	if(stat != DEAD && check_emote(original_message, forced))
+	if(!literal_speech_check && stat != DEAD && check_emote(original_message, forced))
 		return
 
 	// Checks if the saymode or channel extension can be used even if not totally conscious.
@@ -165,6 +169,8 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 
 	if(!try_speak(original_message, ignore_spam, forced, filterproof))
 		return
+	if(literal_speech_check && !literal_speech_check.Invoke())
+		return
 
 	language ||= message_mods[LANGUAGE_EXTENSION] || get_selected_language()
 
@@ -193,7 +199,9 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 	last_say_args_ref = REF(args)
 #endif
 
-	var/list/segments = message_mods[LANGUAGE_MESSAGE_SEGMENTS] || parse_language_segments(message, language)
+	var/list/segments = message_mods[LANGUAGE_MESSAGE_SEGMENTS]
+	if(!segments && !literal_speech_check)
+		segments = parse_language_segments(message, language)
 	if(!isnull(segments) && !length(segments))
 		return
 	if(segments)
@@ -455,7 +463,7 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 		hearflags |= HEAR_HEARD
 
 	// BANDASTATION ADDITION START - TTS
-	if((hearflags & HEAR_HEARD) && !radio_freq)
+	if((hearflags & HEAR_HEARD) && !radio_freq && !message_mods["music_no_tts"])
 		var/message_to_tts = message_mods[LANGUAGE_MESSAGE_SEGMENTS] ? raw_message : (LAZYACCESS(message_mods, MODE_TTS_MESSAGE_OVERRIDE) || raw_message)
 		speaker.cast_tts(
 			src,
@@ -494,7 +502,7 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 		if(!(listening_movable in in_view) && !HAS_TRAIT(listening_movable, TRAIT_XRAY_HEARING))
 			listening.Remove(listening_movable)
 
-	SEND_SIGNAL(src, COMSIG_LIVING_SEND_SPEECH, listening)
+	SEND_SIGNAL(src, COMSIG_LIVING_SEND_SPEECH, listening, message_mods, message_range, source)
 
 	if(imaginary_group)
 		listening |= imaginary_group

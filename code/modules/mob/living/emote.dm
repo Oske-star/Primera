@@ -111,6 +111,7 @@
 	cooldown = (15 SECONDS)
 	can_use_flags = EMOTE_CANUSE_UNCONSCIOUS | EMOTE_CANUSE_HARDCRIT | EMOTE_CANUSE_SOFTCRIT
 	sound_wall_ignore = TRUE
+	sound_extra_range = SHORT_RANGE_SOUND_EXTRARANGE
 	vary = TRUE
 	sound_volume = 200
 
@@ -446,6 +447,7 @@ BANDASTATION REMOVAL - END */
 	emote_type = EMOTE_VISIBLE | EMOTE_AUDIBLE
 	mob_type_blacklist_typecache = list(/mob/living/brain)
 	sound_wall_ignore = TRUE
+	sound_extra_range = SHORT_RANGE_SOUND_EXTRARANGE
 	use_sound_tokens = TRUE
 	manual_specific_emote_audio_cooldown = 10 SECONDS
 	forced_specific_emote_audio_cooldown = 4 SECONDS
@@ -734,7 +736,7 @@ BANDASTATION REMOVAL - END */
 
 /// This yawn has been triggered by someone else yawning specifically, likely after a delay. Check again if they don't have the yawned recently trait
 /datum/emote/living/yawn/proc/propagate_yawn(mob/user)
-	if(!istype(user) || TIMER_COOLDOWN_RUNNING(user, COOLDOWN_YAWN_PROPAGATION))
+	if(!istype(user) || QDELETED(user) || TIMER_COOLDOWN_RUNNING(user, COOLDOWN_YAWN_PROPAGATION))
 		return
 	user.emote("yawn")
 

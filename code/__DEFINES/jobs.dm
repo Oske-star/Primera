@@ -8,6 +8,9 @@
 #define JOB_UNAVAILABLE_ANTAG_INCOMPAT 6
 /// Checks for character age.
 #define JOB_UNAVAILABLE_AGE 7
+#define JOB_UNAVAILABLE_DONATOR 8
+#define JOB_UNAVAILABLE_PROFILE 9
+#define JOB_UNAVAILABLE_SPECIES 10
 
 /// Used when the `get_job_unavailable_error_message` proc can't make sense of a given code.
 #define GENERIC_JOB_UNAVAILABLE_ERROR "Error: Unknown job availability."
@@ -99,6 +102,7 @@
 #define JOB_CLOWN "Clown"
 #define JOB_MIME "Mime"
 #define JOB_CURATOR "Curator"
+#define JOB_TATTOO_ARTIST "Tattoo Artist"
 #define JOB_CHAPLAIN "Chaplain"
 #define JOB_PSYCHOLOGIST "Psychologist"
 #define JOB_PUN_PUN "Pun Pun"
@@ -199,6 +203,7 @@
 #define JOB_DISPLAY_ORDER_CHAPLAIN 10
 #define JOB_DISPLAY_ORDER_PSYCHOLOGIST 11
 #define JOB_DISPLAY_ORDER_PUN_PUN 12
+#define JOB_DISPLAY_ORDER_TATTOO_ARTIST 13
 // Silicon
 #define JOB_DISPLAY_ORDER_AI 1
 #define JOB_DISPLAY_ORDER_HUMAN_AI 2

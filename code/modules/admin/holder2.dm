@@ -84,6 +84,7 @@ GLOBAL_PROTECT(href_token)
 		alert_to_permissions_elevation_attempt(usr)
 		return QDEL_HINT_LETMELIVE
 	QDEL_NULL(path_debug)
+	QDEL_NULL(antag_winloss_panel)
 	return ..()
 
 /datum/admins/can_vv_get(var_name)
@@ -113,6 +114,7 @@ GLOBAL_PROTECT(href_token)
 	QDEL_NULL(plane_debug)
 	QDEL_NULL(appearance_debug)
 	QDEL_NULL(path_debug)
+	QDEL_NULL(antag_winloss_panel)
 	deadmined = TRUE
 
 	var/client/client = owner || GLOB.directory[target]
@@ -190,7 +192,10 @@ GLOBAL_PROTECT(href_token)
 	if (!SSdbcore.IsConnected())
 		return null
 
-	var/datum/db_query/feedback_query = SSdbcore.NewQuery("SELECT feedback FROM [format_table_name(CONFIG_GET(string/admin_table))] WHERE ckey = '[owner.ckey]'") // BANDASTATION EDIT - Prime Admins
+	var/datum/db_query/feedback_query = SSdbcore.NewQuery(
+		"SELECT feedback FROM [format_table_name(CONFIG_GET(string/admin_table))] WHERE ckey = :ckey",
+		list("ckey" = owner.ckey),
+	)
 
 	if(!feedback_query.Execute())
 		log_sql("Error retrieving feedback link for [src]")

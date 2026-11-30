@@ -132,13 +132,18 @@
 #include "../../../modular_bandastation/species/code/tests/ipc_upgrade_tests.dm"
 #include "aas_configs.dm"
 #include "abductor_baton_spell.dm"
+#include "abductor_spawn.dm"
 #include "ablative_hud.dm"
 #include "achievements.dm"
+#include "ai_behavior_tree.dm"
+#include "ai_pathfinding.dm"
 #include "alerts.dm"
+#include "alt_job_titles.dm"
 #include "anchored_mobs.dm"
 #include "anonymous_themes.dm"
 #include "antag_conversion.dm"
 #include "antag_moodlets.dm"
+#include "antag_winloss_panel.dm"
 #include "area_contents.dm"
 #include "armor_verification.dm"
 #include "asset_smart_cache.dm"
@@ -169,6 +174,7 @@
 #include "cargo_crates_and_exclusions.dm"
 #include "cargo_dep_order_locations.dm"
 #include "cargo_selling.dm"
+#include "cargorilla.dm"
 #include "chain_pull_through_space.dm"
 #include "chameleon.dm"
 #include "changeling.dm"
@@ -200,6 +206,7 @@
 #include "dcs_get_id_from_elements.dm"
 #include "death_moodlets.dm"
 #include "designs.dm"
+#include "detomatix.dm"
 #include "dismemberment.dm"
 #include "dna_infusion.dm"
 #include "door_access.dm"
@@ -230,6 +237,7 @@
 #include "greyscale_config.dm"
 #include "hallucination_icons.dm"
 #include "held_slowdown.dm"
+#include "help_ticket.dm"
 #include "heretic_knowledge.dm"
 #include "heretic_rituals.dm"
 #include "high_five.dm"
@@ -250,6 +258,7 @@
 #include "icons_missing.dm"
 #include "id_access.dm"
 #include "id_card.dm"
+#include "illustrated_books.dm"
 #include "interaction_door.dm"
 #include "interaction_silicon.dm"
 #include "interaction_structures.dm"
@@ -304,6 +313,7 @@
 #include "neurine_trauma_cleanup.dm"
 #include "novaflower_burn.dm"
 #include "nuke_cinematic.dm"
+#include "nutrient_paste.dm"
 #include "omnitools.dm"
 #include "operating_table.dm"
 #include "orderable_items.dm"
@@ -394,6 +404,7 @@
 #include "teleporters.dm"
 #include "text.dm"
 #include "tgui_create_message.dm"
+#include "throwing.dm"
 #include "tile_replacement.dm"
 #include "timer_sanity.dm"
 #include "torn_wall.dm"
@@ -415,6 +426,7 @@
 // END_INCLUDE
 // BANDASTATION ADDITION START - Vox port regression tests
 #include "../../../modular_bandastation/species/code/tests/vox_mechanics_tests.dm"
+#include "../../../modular_bandastation/species/code/tests/resomi_species.dm"
 #include "../../../modular_bandastation/species/code/tests/vox_appearance_tests.dm"
 #include "../../../modular_bandastation/species/code/tests/vox_emote_tests.dm"
 #include "../../../modular_bandastation/species/code/tests/vox_paradise_toggle_tests.dm"
@@ -466,6 +478,12 @@
 #include "../../../modular_bandastation/quirks/code/tests/porphyria.dm" // BANDASTATION ADDITION - Porphyria
 
 #include "../../../modular_bandastation/bug_reports/tests/bug_reports_test.dm" // BANDASTATION ADDITION - In-game bug reports
+#include "../../../modular_bandastation/examine_panel/tests/portrait_preferences.dm"
+#include "../../../modular_bandastation/tattoo_artist/code/design_tests.dm"
+#include "../../../modular_bandastation/tattoo_artist/code/persistence_tests.dm"
+#include "../../../modular_bandastation/tattoo_artist/code/removal_tests.dm"
+#include "../../../modular_bandastation/tattoo_artist/code/session_tests.dm"
+#include "../../../modular_bandastation/tattoo_artist/code/stencil_tests.dm"
 
 // AI EDIT START - Separate ear slots
 // BANDASTATION ADDITION START - Separate ear slots
@@ -480,6 +498,10 @@
 
 #include "../../../modular_bandastation/weapon/code/ranged/weapon_choice_tests.dm" // BANDASTATION ADDITION - HoS and Blueshield sidearms
 #include "../../../modular_bandastation/weapon/code/ranged/weapon_choice_ui_tests.dm"
+#include "../../../modular_bandastation/weapon/code/melee/centcom/legendary_malice_tests.dm"
+#include "../../../modular_bandastation/weapon/code/melee/centcom/legendary_sister_tests.dm"
+#include "../../../modular_bandastation/weapon/code/melee/centcom/legendary_dark_star_tests.dm"
+#include "../../../modular_bandastation/weapon/code/melee/centcom/legendary_liar_tests.dm"
 
 #include "../../../modular_bandastation/underclothing/code/tests.dm" // BANDASTATION ADDITION - Removable underclothing
 
@@ -487,10 +509,26 @@
 
 #include "../../../modular_bandastation/objects/code/tests/lighter_lighting.dm"
 
+#include "../../../modular_bandastation/paperwork/code/paper_bundle_tests.dm"
+
 #include "../../../modular_bandastation/telephones/_defines.dm"
 #include "../../../modular_bandastation/telephones/code/telephone_tests.dm"
 #include "../../../modular_bandastation/telephones/code/telephone_speech_tests.dm"
 #include "../../../modular_bandastation/telephones/code/telephone_audio_tests.dm"
+
+#include "../../../modular_bandastation/species/tests/drask_eyes.dm"
+#include "../../../modular_bandastation/species/tests/drask_species.dm"
+#include "../../../modular_bandastation/species/tests/drask_temperature.dm"
+
+#include "../../../modular_bandastation/terror_spiders/tests/terror_spiders.dm"
+
+#include "../../../modular_bandastation/dynamic/code/antag_tokens_tests.dm"
+
+#include "../../../modular_bandastation/species/code/tests/ipc_os_tests.dm"
+#include "../../../modular_bandastation/species/code/tests/ipc_os_program_tests.dm"
+#include "../../../modular_bandastation/species/code/tests/ipc_os_illegal_tests.dm"
+#include "../../../modular_bandastation/species/code/tests/ipc_os_malware_tests.dm"
+#include "../../../modular_bandastation/species/code/tests/ipc_os_revision_tests.dm"
 
 #undef TEST_ASSERT
 #undef TEST_ASSERT_EQUAL

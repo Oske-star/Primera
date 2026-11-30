@@ -77,6 +77,8 @@
 
 	/// The job name registered on the card (for example: Assistant).
 	var/assignment
+	/// A job's public variant title, tied to the trim that was issued at spawn.
+	var/job_variant_title
 
 	/// Trim datum associated with the card. Controls which job icon is displayed on the card and which accesses do not require wildcards.
 	var/datum/id_trim/trim
@@ -875,7 +877,25 @@
 
 /// Returns the trim assignment name.
 /obj/item/card/id/proc/get_trim_assignment()
-	return trim?.assignment || assignment
+	return job_variant_title || trim?.assignment || assignment
+
+/// Resolves an ID's cosmetic title through its own job trim while honoring custom assignments.
+/obj/item/card/id/proc/get_role_assignment()
+	if(!assignment)
+		return assignment
+	var/datum/id_trim/role_trim = trim
+	if(ispath(role_trim))
+		role_trim = SSid_access.trim_singletons_by_path[role_trim]
+	var/datum/job/trim_job = role_trim?.find_job()
+	if(trim_job && (assignment == role_trim.assignment || trim_job.get_alt_title(assignment)))
+		return trim_job.title
+	return assignment
+
+/obj/item/card/id/proc/clear_job_variant_title()
+	if(!job_variant_title)
+		return
+	assignment = trim?.assignment
+	job_variant_title = null
 
 /// Returns the trim sechud icon state.
 /obj/item/card/id/proc/get_trim_sechud_icon()

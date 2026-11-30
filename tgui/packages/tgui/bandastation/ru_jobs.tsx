@@ -35,6 +35,7 @@ export const JOBS_RU = {
   Bitrunner: 'Битраннер',
   Explorer: 'Исследователь',
   Bartender: 'Бармен',
+  'Pun Pun': 'Пун-Пун',
   Botanist: 'Ботаник',
   Cook: 'Повар',
   Chef: 'Шеф',
@@ -42,6 +43,7 @@ export const JOBS_RU = {
   Clown: 'Клоун',
   Mime: 'Мим',
   Curator: 'Куратор',
+  'Tattoo Artist': 'Тату-мастер',
   Lawyer: 'Агент внутренних дел',
   Chaplain: 'Священник',
   Psychologist: 'Психолог',
@@ -52,6 +54,24 @@ export const JOBS_RU = {
   // Event jobs
   'Veteran Security Advisor': 'Ветеран советчик СБ',
   'Bridge Assistant': 'Адъютант',
+  'Cargo Gorilla': 'Карго-горилла',
+  'Big Brother': 'Большой брат',
+  // Donor jobs
+  Barber: 'Парикмахер',
+  Waiter: 'Официант',
+  'Tourist TSF': 'Турист ТСФ',
+  'Tourist USSP': 'Турист КССП',
+  Migrant: 'Мигрант',
+  Administrator: 'Сервис-администратор',
+  Guard: 'Охранник сервиса',
+  'Representative TSF': 'Представитель ТСФ',
+  'Representative USSP': 'Представитель КССП',
+  'Skrell Empire Representative': 'Представитель Империи Скреллов',
+  'Elysium Dominion Representative': 'Представитель Доминиона Элизиум',
+  'Free Sectors Representative': 'Представитель Вольных Секторов',
+  Dealer: 'Торговец',
+  Banker: 'Банкир',
+  'Nanotrasen Navy Junior Officer': 'Младший офицер Центрального командования',
 };
 
 const REVERSED_JOBS_RU = Object.entries(JOBS_RU).reduce(
