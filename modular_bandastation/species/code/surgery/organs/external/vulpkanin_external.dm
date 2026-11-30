@@ -17,6 +17,13 @@
 	. = ..()
 	remove_verb(owner, /mob/living/carbon/human/proc/emote_wag)
 
+/obj/item/organ/tail/vulpkanin/mutate_feature(features, mob/living/carbon/human/human)
+	. = ..()
+	if(!bodypart_owner)
+		return
+	remove_tail_markings(bodypart_owner)
+	insert_tail_markings(bodypart_owner)
+
 /datum/bodypart_overlay/mutant/tail/vulpkanin
 	feature_key = FEATURE_VULPKANIN_TAIL
 
