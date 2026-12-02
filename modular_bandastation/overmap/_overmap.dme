@@ -55,7 +55,6 @@
 #include "code/docking/dock_surface.dm"
 #include "code/docking/docking_layers.dm"
 #include "code/docking/standard_dock_gangway.dm"
-#include "code/docking/diner_ferry.dm"
 #include "code/docking/dock_controller.dm"
 #include "code/ships/ship_core.dm"
 #include "code/navigation/bluespace.dm"

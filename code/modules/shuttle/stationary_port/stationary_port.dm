@@ -3,8 +3,6 @@
 	name = "dock"
 
 	var/last_dock_time
-	/// Minimum base flight time for a shuttle arriving at or departing from this dock, before engine modifiers.
-	var/minimum_transit_time = 0
 
 	/// Map template to load when the dock is loaded
 	var/datum/map_template/shuttle/roundstart_template
@@ -110,7 +108,3 @@
 //returns first-found touching shuttleport
 /obj/docking_port/stationary/get_docked()
 	. = locate(/obj/docking_port/mobile) in loc
-
-/// A dock can impose landing requirements in addition to the size and occupancy checks.
-/obj/docking_port/stationary/proc/accepts_mobile(obj/docking_port/mobile/ship)
-	return TRUE

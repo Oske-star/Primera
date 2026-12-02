@@ -269,15 +269,14 @@
 		// attempt to move us where we currently are, it will get weird.
 			return SHUTTLE_ALREADY_DOCKED
 
-	return stationary_dock.accepts_mobile(src) ? SHUTTLE_CAN_DOCK : SHUTTLE_SOMEONE_ELSE_DOCKED
+	return SHUTTLE_CAN_DOCK
 
 /obj/docking_port/mobile/proc/check_dock(obj/docking_port/stationary/S, silent = FALSE)
 	var/status = canDock(S)
 	if(status == SHUTTLE_CAN_DOCK)
 		return TRUE
 	else
-		var/platform_blocked = status == SHUTTLE_SOMEONE_ELSE_DOCKED && istype(S, /obj/docking_port/stationary/mining_diner)
-		if(status != SHUTTLE_ALREADY_DOCKED && !silent && !platform_blocked)
+		if(status != SHUTTLE_ALREADY_DOCKED && !silent) // SHUTTLE_ALREADY_DOCKED is no cause for error
 			message_admins("Shuttle [src] cannot dock at [S], error: [status]")
 		// We're already docked there, don't need to do anything.
 		// Triggering shuttle movement code in place is weird
@@ -285,13 +284,6 @@
 
 /obj/docking_port/mobile/proc/transit_failure()
 	message_admins("Shuttle [src] repeatedly failed to create transit zone.")
-
-/// When retargeting in transit, the trip still starts at the last physical dock.
-/obj/docking_port/mobile/proc/get_transit_duration(obj/docking_port/stationary/target)
-	var/obj/docking_port/stationary/origin = get_docked()
-	if(istype(origin, /obj/docking_port/stationary/transit))
-		origin = previous
-	return max(callTime, origin?.minimum_transit_time, target?.minimum_transit_time) * engine_coeff
 
 /**
  * Calls the shuttle to the destination port, respecting its ignition and call timers
@@ -310,21 +302,20 @@
 	if(!canMove())
 		return
 
-	var/travel_time = get_transit_duration(destination_port)
 	switch(mode)
 		if(SHUTTLE_CALL)
 			if(destination_port == destination)
-				if(timeLeft(1) < travel_time)
-					setTimer(travel_time)
+				if(timeLeft(1) < callTime * engine_coeff)
+					setTimer(callTime * engine_coeff)
 			else
 				destination = destination_port
-				setTimer(travel_time)
+				setTimer(callTime * engine_coeff)
 		if(SHUTTLE_RECALL)
 			if(destination_port == destination)
-				setTimer(travel_time - timeLeft(1))
+				setTimer(callTime * engine_coeff - timeLeft(1))
 			else
 				destination = destination_port
-				setTimer(travel_time)
+				setTimer(callTime * engine_coeff)
 			mode = SHUTTLE_CALL
 		if(SHUTTLE_IDLE, SHUTTLE_IGNITING)
 			destination = destination_port
@@ -352,14 +343,7 @@
 	var/obj/docking_port/stationary/S0 = get_docked()
 	var/obj/docking_port/stationary/S1 = assigned_transit
 	if(S1)
-		var/obj/docking_port/stationary/mining_diner/diner = S0
-		var/docking_status = istype(diner) ? diner.depart(src, S1) : initiate_docking(S1)
-		if(docking_status != DOCKING_SUCCESS)
-			if(istype(diner))
-				mode = SHUTTLE_IDLE
-				timer = 0
-				destination = null
-				return
+		if(initiate_docking(S1) != DOCKING_SUCCESS)
 			WARNING("shuttle \"[shuttle_id]\" could not enter transit space. Docked at [S0 ? S0.shuttle_id : "null"]. Transit dock [S1 ? S1.shuttle_id : "null"].")
 		else if(S0)
 			if(S0.delete_after)
@@ -496,7 +480,7 @@
 				return
 			else
 				mode = SHUTTLE_CALL
-				setTimer(get_transit_duration(destination))
+				setTimer(callTime * engine_coeff)
 				enterTransit()
 				return
 
