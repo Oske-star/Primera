@@ -36,6 +36,9 @@
 	if(!QDELETED(shutter))
 		shutter.finish_departure()
 
+/turf/open/space/diner_landing
+	icon_state = /turf/open/space/basic::icon_state
+
 /// Native preflight can yield and crush occupants before its last clearance check.
 /turf/open/space/diner_landing/toShuttleMove(turf/old_turf, move_mode, obj/docking_port/mobile/shuttle)
 	if(shuttle.shuttle_id == "mining_common")
