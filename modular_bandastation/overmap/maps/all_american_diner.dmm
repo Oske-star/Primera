@@ -1383,6 +1383,18 @@
 	},
 /turf/open/floor/iron/freezer,
 /area/ruin/space/has_grav/allamericandiner/operational)
+"aa" = (
+/obj/docking_port/stationary/mining_diner{
+	dir = 8
+	},
+/turf/open/space/basic,
+/area/space)
+"as" = (
+/obj/machinery/computer/shuttle/mining/common{
+	name = "Консоль общего шаттла"
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
 
 (1,1,1) = {"
 ab
@@ -1768,7 +1780,7 @@ ab
 ab
 ab
 ab
-ab
+aa
 ab
 ab
 ab
@@ -1995,7 +2007,7 @@ EK
 bX
 WS
 Tv
-WS
+as
 Mt
 WS
 Tv

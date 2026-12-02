@@ -269,7 +269,7 @@
 		// attempt to move us where we currently are, it will get weird.
 			return SHUTTLE_ALREADY_DOCKED
 
-	return SHUTTLE_CAN_DOCK
+	return stationary_dock.accepts_mobile(src) ? SHUTTLE_CAN_DOCK : SHUTTLE_SOMEONE_ELSE_DOCKED
 
 /obj/docking_port/mobile/proc/check_dock(obj/docking_port/stationary/S, silent = FALSE)
 	var/status = canDock(S)
@@ -284,6 +284,13 @@
 
 /obj/docking_port/mobile/proc/transit_failure()
 	message_admins("Shuttle [src] repeatedly failed to create transit zone.")
+
+/// When retargeting in transit, the trip still starts at the last physical dock.
+/obj/docking_port/mobile/proc/get_transit_duration(obj/docking_port/stationary/target)
+	var/obj/docking_port/stationary/origin = get_docked()
+	if(istype(origin, /obj/docking_port/stationary/transit))
+		origin = previous
+	return max(callTime, origin?.minimum_transit_time, target?.minimum_transit_time) * engine_coeff
 
 /**
  * Calls the shuttle to the destination port, respecting its ignition and call timers
@@ -304,18 +311,20 @@
 
 	switch(mode)
 		if(SHUTTLE_CALL)
+			var/travel_time = get_transit_duration(destination_port)
 			if(destination_port == destination)
-				if(timeLeft(1) < callTime * engine_coeff)
-					setTimer(callTime * engine_coeff)
+				if(timeLeft(1) < travel_time)
+					setTimer(travel_time)
 			else
 				destination = destination_port
-				setTimer(callTime * engine_coeff)
+				setTimer(travel_time)
 		if(SHUTTLE_RECALL)
+			var/travel_time = get_transit_duration(destination_port)
 			if(destination_port == destination)
-				setTimer(callTime * engine_coeff - timeLeft(1))
+				setTimer(travel_time - timeLeft(1))
 			else
 				destination = destination_port
-				setTimer(callTime * engine_coeff)
+				setTimer(travel_time)
 			mode = SHUTTLE_CALL
 		if(SHUTTLE_IDLE, SHUTTLE_IGNITING)
 			destination = destination_port
@@ -464,7 +473,7 @@
 				mode = SHUTTLE_IDLE
 				return
 			else if(error)
-				setTimer(20)
+				retry_docking(destination)
 				return
 			if(rechargeTime)
 				mode = SHUTTLE_RECHARGING
@@ -472,7 +481,7 @@
 				return
 		if(SHUTTLE_RECALL)
 			if(initiate_docking(previous) != DOCKING_SUCCESS)
-				setTimer(20)
+				retry_docking(previous)
 				return
 		if(SHUTTLE_IGNITING)
 			if(check_transit_zone() != TRANSIT_READY)
@@ -480,13 +489,17 @@
 				return
 			else
 				mode = SHUTTLE_CALL
-				setTimer(callTime * engine_coeff)
+				setTimer(get_transit_duration(destination))
 				enterTransit()
 				return
 
 	mode = SHUTTLE_IDLE
 	timer = 0
 	destination = null
+
+/// Most shuttles wait for the landing to clear. A shared berth can instead divert the flight.
+/obj/docking_port/mobile/proc/retry_docking(obj/docking_port/stationary/unavailable)
+	setTimer(2 SECONDS)
 
 /obj/docking_port/mobile/proc/check_effects()
 	if(!ripples.len)

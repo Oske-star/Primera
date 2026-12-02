@@ -391,6 +391,9 @@
 	var/obj/docking_port/mobile/moored = slot.active_berth?.get_docked()
 	if(moored)
 		return "[slot.station_name] занят кораблём «[moored.name]».[retirement]"
+	var/obj/docking_port/mobile/diner_ferry/ferry = site?.berth_reservation?.holder
+	if(istype(ferry) && istype(ferry.get_docked(), /obj/docking_port/stationary/mining_diner))
+		return "[slot.station_name] занят общим шаттлом.[retirement]"
 	if(site?.berth_reservation || slot.active_berth)
 		return "[slot.station_name] зарезервирован.[retirement]"
 	return "[slot.station_name] свободен.[retirement]"
@@ -592,6 +595,9 @@
 	var/first_problem
 	for(var/obj/docking_port/stationary/other in SSshuttle.stationary_docking_ports)
 		if(other == current_slot || other == current_slot?.active_berth || other.z != anchor.z || QDELETED(other) || (host && (other == host.flight_berth || other == host.vessel.get_docked())))
+			continue
+		var/obj/docking_port/stationary/mining_diner/ferry_dock = other
+		if(current_slot && istype(ferry_dock) && ferry_dock.shuttle_id == initial(ferry_dock.shuttle_id) && ferry_dock.traffic_site()?.berth == current_slot)
 			continue
 		var/list/bounds = other.return_coords()
 		var/obj/docking_port/stationary/overmap_berth/standard/other_slot = other
