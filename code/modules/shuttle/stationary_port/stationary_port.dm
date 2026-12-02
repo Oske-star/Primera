@@ -111,6 +111,6 @@
 /obj/docking_port/stationary/get_docked()
 	. = locate(/obj/docking_port/mobile) in loc
 
-/// Shared berths can also require clearance from their traffic controller.
+/// A dock can impose landing requirements in addition to the size and occupancy checks.
 /obj/docking_port/stationary/proc/accepts_mobile(obj/docking_port/mobile/ship)
 	return TRUE

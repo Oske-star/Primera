@@ -98,8 +98,6 @@
 		return ..()
 	if(gangway?.opening_endpoint == src)
 		return ..()
-	if(!gangway && allows_native_dock_open())
-		return ..()
 	if(!opener || forced != DEFAULT_DOOR_CHECKS)
 		return FALSE
 	var/datum/overmap/dock_gangway/passage = gangway
@@ -111,10 +109,6 @@
 	if(!QDELETED(passage) && gangway == passage)
 		var/problem = passage.busy ? "трап занят другой операцией" : passage.opening_problem
 		show_open_failure(opener, problem)
-	return FALSE
-
-/// A shuttle hatch may opt in to ordinary airlock controls at its native docks.
-/obj/machinery/door/airlock/overmap_docking/proc/allows_native_dock_open()
 	return FALSE
 
 /** Show the reason to the player still next to the hatch after their attempt. */
@@ -638,7 +632,7 @@
 /** Find a physical blocker in the passage or doorway. */
 /datum/overmap/dock_gangway/proc/tile_obstruction(turf/tile, atom/movable/ignored, closing = FALSE)
 	for(var/atom/movable/occupant in tile)
-		if(occupant == ignored || (occupant in seals) || istype(occupant, /obj/docking_port))
+		if(occupant == ignored || (occupant in seals))
 			continue
 		// A fitted air barrier shares the hatch tile without obstructing the door.
 		if(closing && istype(occupant, /obj/structure/fans/tiny) && occupant.anchored && !occupant.density)

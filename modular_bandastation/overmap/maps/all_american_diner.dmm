@@ -1385,13 +1385,37 @@
 /area/ruin/space/has_grav/allamericandiner/operational)
 "aa" = (
 /obj/docking_port/stationary/mining_diner{
-	dir = 8
+	dir = 2
 	},
-/turf/open/space/basic,
+/turf/open/space/diner_landing,
 /area/space)
 "as" = (
 /obj/machinery/computer/shuttle/mining/common{
 	name = "Консоль общего шаттла"
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"at" = (
+/turf/open/space/diner_landing,
+/area/space)
+"au" = (
+/obj/machinery/door/airlock/external/glass{
+	name = "Наружный шлюз пассажирского причала"
+	},
+/obj/machinery/door/poddoor/shuttledock/diner{
+	name = "Защитный затвор пассажирского причала"
+	},
+/obj/effect/mapping_helpers/airlock/cyclelink_helper{
+	dir = 1
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"av" = (
+/obj/machinery/door/airlock/glass{
+	name = "Шлюз стыковочной галереи"
+	},
+/obj/effect/mapping_helpers/airlock/cyclelink_helper{
+	dir = 2
 	},
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/allamericandiner/operational)
@@ -1410,6 +1434,13 @@ ab
 ab
 oN
 oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -1509,6 +1540,13 @@ ab
 ab
 ab
 ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 "}
 (3,1,1) = {"
 ab
@@ -1534,6 +1572,13 @@ wW
 EK
 EK
 EK
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -1623,6 +1668,13 @@ ab
 ab
 ab
 ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 "}
 (5,1,1) = {"
 ab
@@ -1648,6 +1700,13 @@ vp
 fL
 fL
 wW
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -1737,6 +1796,13 @@ ab
 ab
 ab
 ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 "}
 (7,1,1) = {"
 ab
@@ -1780,7 +1846,14 @@ ab
 ab
 ab
 ab
-aa
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -1851,6 +1924,13 @@ ab
 ab
 ab
 ab
+ab
+ab
+at
+at
+at
+at
+at
 "}
 (9,1,1) = {"
 ab
@@ -1908,6 +1988,13 @@ ad
 ad
 ad
 EK
+ab
+ab
+at
+at
+at
+at
+at
 "}
 (10,1,1) = {"
 ab
@@ -1965,6 +2052,13 @@ WS
 WS
 WS
 EK
+EK
+EK
+at
+at
+at
+at
+at
 "}
 (11,1,1) = {"
 ab
@@ -2007,7 +2101,7 @@ EK
 bX
 WS
 Tv
-as
+WS
 Mt
 WS
 Tv
@@ -2021,7 +2115,14 @@ WS
 WS
 Tv
 WS
-EK
+av
+WS
+au
+aa
+at
+at
+at
+at
 "}
 (12,1,1) = {"
 ab
@@ -2077,8 +2178,15 @@ ac
 WS
 WS
 ac
-WS
+as
 EK
+EK
+EK
+at
+at
+at
+at
+at
 "}
 (13,1,1) = {"
 ab
@@ -2136,6 +2244,13 @@ WS
 WS
 WS
 EK
+ab
+ab
+at
+at
+at
+at
+at
 "}
 (14,1,1) = {"
 ab
@@ -2193,6 +2308,13 @@ ae
 ae
 ae
 EK
+ab
+ab
+at
+at
+at
+at
+at
 "}
 (15,1,1) = {"
 ab
@@ -2218,6 +2340,13 @@ PW
 yl
 yl
 wW
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -2307,6 +2436,13 @@ ab
 ab
 ab
 ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 "}
 (17,1,1) = {"
 ab
@@ -2332,6 +2468,13 @@ rd
 gl
 GU
 EK
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -2421,6 +2564,13 @@ ab
 ab
 ab
 ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 "}
 (19,1,1) = {"
 ab
@@ -2446,6 +2596,13 @@ rd
 lI
 yQ
 EK
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -2535,6 +2692,13 @@ ab
 ab
 ab
 ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 "}
 (21,1,1) = {"
 ab
@@ -2566,6 +2730,13 @@ oN
 Bn
 Bn
 Bn
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -2649,6 +2820,13 @@ ab
 ab
 ab
 ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 "}
 (23,1,1) = {"
 ab
@@ -2680,6 +2858,13 @@ oN
 oN
 Bn
 gU
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -2763,6 +2948,13 @@ ab
 ab
 ab
 ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 "}
 (25,1,1) = {"
 ab
@@ -2794,6 +2986,13 @@ oN
 oN
 oN
 Bn
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -2877,6 +3076,13 @@ ab
 ab
 ab
 ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 "}
 (27,1,1) = {"
 ab
@@ -2908,6 +3114,13 @@ oN
 oN
 oN
 oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -2991,6 +3204,13 @@ ab
 ab
 ab
 ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 "}
 (29,1,1) = {"
 ab
@@ -3022,6 +3242,13 @@ oN
 oN
 oN
 oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -3105,6 +3332,13 @@ ab
 ab
 ab
 ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 "}
 (31,1,1) = {"
 ab
@@ -3136,6 +3370,13 @@ oN
 oN
 oN
 oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -3219,6 +3460,13 @@ ab
 ab
 ab
 ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 "}
 (33,1,1) = {"
 ab
@@ -3250,6 +3498,13 @@ oN
 oN
 oN
 oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -3333,6 +3588,13 @@ ab
 ab
 ab
 ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 "}
 (35,1,1) = {"
 ab
@@ -3359,6 +3621,13 @@ oN
 oN
 oN
 oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab

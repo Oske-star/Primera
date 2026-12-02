@@ -276,7 +276,8 @@
 	if(status == SHUTTLE_CAN_DOCK)
 		return TRUE
 	else
-		if(status != SHUTTLE_ALREADY_DOCKED && !silent) // SHUTTLE_ALREADY_DOCKED is no cause for error
+		var/platform_blocked = status == SHUTTLE_SOMEONE_ELSE_DOCKED && istype(S, /obj/docking_port/stationary/mining_diner)
+		if(status != SHUTTLE_ALREADY_DOCKED && !silent && !platform_blocked)
 			message_admins("Shuttle [src] cannot dock at [S], error: [status]")
 		// We're already docked there, don't need to do anything.
 		// Triggering shuttle movement code in place is weird
@@ -309,9 +310,9 @@
 	if(!canMove())
 		return
 
+	var/travel_time = get_transit_duration(destination_port)
 	switch(mode)
 		if(SHUTTLE_CALL)
-			var/travel_time = get_transit_duration(destination_port)
 			if(destination_port == destination)
 				if(timeLeft(1) < travel_time)
 					setTimer(travel_time)
@@ -319,7 +320,6 @@
 				destination = destination_port
 				setTimer(travel_time)
 		if(SHUTTLE_RECALL)
-			var/travel_time = get_transit_duration(destination_port)
 			if(destination_port == destination)
 				setTimer(travel_time - timeLeft(1))
 			else
@@ -352,7 +352,14 @@
 	var/obj/docking_port/stationary/S0 = get_docked()
 	var/obj/docking_port/stationary/S1 = assigned_transit
 	if(S1)
-		if(initiate_docking(S1) != DOCKING_SUCCESS)
+		var/obj/docking_port/stationary/mining_diner/diner = S0
+		var/docking_status = istype(diner) ? diner.depart(src, S1) : initiate_docking(S1)
+		if(docking_status != DOCKING_SUCCESS)
+			if(istype(diner))
+				mode = SHUTTLE_IDLE
+				timer = 0
+				destination = null
+				return
 			WARNING("shuttle \"[shuttle_id]\" could not enter transit space. Docked at [S0 ? S0.shuttle_id : "null"]. Transit dock [S1 ? S1.shuttle_id : "null"].")
 		else if(S0)
 			if(S0.delete_after)
@@ -473,7 +480,7 @@
 				mode = SHUTTLE_IDLE
 				return
 			else if(error)
-				retry_docking(destination)
+				setTimer(20)
 				return
 			if(rechargeTime)
 				mode = SHUTTLE_RECHARGING
@@ -481,7 +488,7 @@
 				return
 		if(SHUTTLE_RECALL)
 			if(initiate_docking(previous) != DOCKING_SUCCESS)
-				retry_docking(previous)
+				setTimer(20)
 				return
 		if(SHUTTLE_IGNITING)
 			if(check_transit_zone() != TRANSIT_READY)
@@ -496,10 +503,6 @@
 	mode = SHUTTLE_IDLE
 	timer = 0
 	destination = null
-
-/// Most shuttles wait for the landing to clear. A shared berth can instead divert the flight.
-/obj/docking_port/mobile/proc/retry_docking(obj/docking_port/stationary/unavailable)
-	setTimer(2 SECONDS)
 
 /obj/docking_port/mobile/proc/check_effects()
 	if(!ripples.len)

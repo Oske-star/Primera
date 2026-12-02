@@ -38,10 +38,6 @@
 	suffix = "meta"
 	name = "lavaland shuttle (Meta)"
 
-/datum/map_template/shuttle/mining_common/diner
-	suffix = "diner"
-	name = "lavaland shuttle (Cyberiad Overmap)"
-
 /datum/map_template/shuttle/mining_common/kilo
 	suffix = "kilo"
 	name = "lavaland shuttle (Kilo)"

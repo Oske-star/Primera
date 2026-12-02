@@ -70373,8 +70373,7 @@
 "qrn" = (
 /obj/docking_port/stationary/mining_home/common{
 	dir = 2;
-	name = "Кибериада — общий причал";
-	roundstart_template = /datum/map_template/shuttle/mining_common/diner
+	name = "Кибериада — общий причал"
 	},
 /turf/open/floor/plating,
 /area/station/hallway/secondary/dock)
