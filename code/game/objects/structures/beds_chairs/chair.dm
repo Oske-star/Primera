@@ -768,7 +768,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 
 #undef DECLENT_PREPOSITION_S // BANDASTATION EDIT
 
-// Skrellian furniture: a fixed-design chair made from one rod and one blue glass tile.
+// Skrellian furniture: a fixed-design chair made from one rod and four blue glass tiles.
 
 /obj/structure/chair/skrell
 	name = "skrellian chair"
@@ -776,18 +776,18 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 	icon = 'icons/obj/chairs.dmi'
 	icon_state = "skrell_chair"
 	icon_preview = 'icons/obj/chairs.dmi'
-	icon_state_preview = "skrell_chair_south"
+	icon_state_preview = "skrell_chair"
 	dir = SOUTH
 	item_chair = /obj/item/chair/skrell
 	buildstacktype = /obj/item/stack/rods
 	buildstackamount = 1
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 0.75, /datum/material/glass = SHEET_MATERIAL_AMOUNT * 0.25)
+	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 1.5, /datum/material/glass = SHEET_MATERIAL_AMOUNT)
 
 /obj/structure/chair/skrell/atom_deconstruct(disassembled)
 	// Return the rod through the normal chair deconstruction; intact glass only when dismantled.
 	. = ..()
 	if(disassembled)
-		new /obj/item/stack/tile/stained_glass/blue(drop_location(), 1)
+		new /obj/item/stack/tile/stained_glass/blue(drop_location(), 4)
 
 /obj/item/chair/skrell
 	name = "skrellian chair"
@@ -799,7 +799,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 	lefthand_file = 'icons/mob/inhands/items/chairs_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/items/chairs_righthand.dmi'
 	origin_type = /obj/structure/chair/skrell
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 0.75, /datum/material/glass = SHEET_MATERIAL_AMOUNT * 0.25)
+	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 1.5, /datum/material/glass = SHEET_MATERIAL_AMOUNT)
 
 /obj/item/chair/skrell/smash(mob/living/user)
 	// The base metal chair returns two rods, which would create extra material here.

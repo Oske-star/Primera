@@ -1614,3 +1614,24 @@
 	inhand_icon_state = "jacuzzi_tile"
 	turf_type = /turf/open/floor/jacuzzi
 	merge_type = /obj/item/stack/tile/jacuzzi
+
+/obj/item/stack/tile/skrellian_plate
+	name = "Skrellian plate floor tiles"
+	singular_name = "Skrellian plate floor tile"
+	desc = "Dark titanium flooring with interlocking Skrellian panels."
+	icon = 'icons/obj/tiles.dmi'
+	icon_state = "skrellian_plate"
+	icon_preview = 'icons/obj/tiles.dmi'
+	icon_state_preview = "skrellian_plate"
+	inhand_icon_state = "skrellian_plate"
+	lefthand_file = 'icons/mob/inhands/items/tiles_lefthand.dmi'
+	righthand_file = 'icons/mob/inhands/items/tiles_righthand.dmi'
+	turf_type = /turf/open/floor/iron/skrellian_plate
+	merge_type = /obj/item/stack/tile/skrellian_plate
+	force = 6
+	throwforce = 10
+	obj_flags = CONDUCTS_ELECTRICITY
+	armor_type = /datum/armor/tile_iron
+	resistance_flags = FIRE_PROOF
+	matter_amount = 1
+	mats_per_unit = list(/datum/material/titanium = SHEET_MATERIAL_AMOUNT * 0.25)

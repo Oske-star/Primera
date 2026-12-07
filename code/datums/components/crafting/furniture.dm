@@ -146,7 +146,7 @@
 	result = /obj/structure/chair/skrell
 	reqs = list(
 		/obj/item/stack/rods = 1,
-		/obj/item/stack/tile/stained_glass/blue = 1,
+		/obj/item/stack/tile/stained_glass/blue = 4,
 	)
 	time = 2 SECONDS
 	category = CAT_FURNITURE

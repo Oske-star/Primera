@@ -607,3 +607,11 @@
 	icon_state = "skrellian_azure"
 	base_icon_state = "skrellian_azure"
 	floor_tile = /obj/item/stack/tile/skrellian_azure
+
+/turf/open/floor/iron/skrellian_plate
+	name = "Skrellian plate floor"
+	desc = "Dark titanium flooring with interlocking Skrellian panels."
+	icon = 'icons/turf/floors.dmi'
+	icon_state = "skrellian_plate"
+	base_icon_state = "skrellian_plate"
+	floor_tile = /obj/item/stack/tile/skrellian_plate
