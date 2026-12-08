@@ -47,6 +47,7 @@
 /obj/structure/window/Initialize(mapload, direct)
 	AddElement(/datum/element/blocks_explosives)
 	. = ..()
+	AddElement(/datum/element/directional_path_blocker)
 	if(direct)
 		setDir(direct)
 	if(reinf && anchored)
@@ -1164,8 +1165,8 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/cult/spawner, 0)
 	edge_overlay_file = null
 	icon_preview = 'icons/obj/smooth_structures/skrellian_window.dmi'
 	icon_state_preview = "skrellian_window-0"
-	smoothing_groups = SMOOTH_GROUP_WINDOW_FULLTILE + SMOOTH_GROUP_WINDOW_FULLTILE_SHUTTLE + SMOOTH_GROUP_WINDOW_FULLTILE_PLASTITANIUM + SMOOTH_GROUP_SHUTTLE_PARTS
-	canSmoothWith = SMOOTH_GROUP_WALLS + SMOOTH_GROUP_TITANIUM_WALLS + SMOOTH_GROUP_WINDOW_FULLTILE + SMOOTH_GROUP_WINDOW_FULLTILE_SHUTTLE + SMOOTH_GROUP_WINDOW_FULLTILE_PLASTITANIUM + SMOOTH_GROUP_WINDOW_FULLTILE_BRONZE + SMOOTH_GROUP_WINDOW_FULLTILE_CULT
+	smoothing_groups = SMOOTH_GROUP_SHUTTLE_PARTS + SMOOTH_GROUP_WINDOW_FULLTILE_SHUTTLE + SMOOTH_GROUP_WINDOW_FULLTILE_PLASTITANIUM + SMOOTH_GROUP_WINDOW_FULLTILE
+	canSmoothWith = SMOOTH_GROUP_WINDOW_FULLTILE_CULT + SMOOTH_GROUP_WINDOW_FULLTILE_SHUTTLE + SMOOTH_GROUP_WINDOW_FULLTILE_PLASTITANIUM + SMOOTH_GROUP_WINDOW_FULLTILE_BRONZE + SMOOTH_GROUP_WINDOW_FULLTILE + SMOOTH_GROUP_TITANIUM_WALLS + SMOOTH_GROUP_WALLS
 	light_range = 0
 	light_power = 0
 	glass_type = /obj/item/stack/wall_filling/plastitaniumglass/skrellian

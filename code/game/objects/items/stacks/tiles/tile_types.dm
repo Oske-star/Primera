@@ -1614,6 +1614,7 @@
 	inhand_icon_state = "jacuzzi_tile"
 	turf_type = /turf/open/floor/jacuzzi
 	merge_type = /obj/item/stack/tile/jacuzzi
+	mats_per_unit = list(/datum/material/plastic = SHEET_MATERIAL_AMOUNT * 2, /datum/material/titanium = SHEET_MATERIAL_AMOUNT, /datum/material/iron = SMALL_MATERIAL_AMOUNT * 0.5, /datum/material/glass = SMALL_MATERIAL_AMOUNT * 0.5)
 
 /obj/item/stack/tile/skrellian_plate
 	name = "Skrellian plate floor tiles"

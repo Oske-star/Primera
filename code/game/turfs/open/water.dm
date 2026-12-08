@@ -405,8 +405,8 @@
 		return !target.overfloor_placed && !target.broken && !target.burnt
 	if(!istype(target, /turf/open/misc))
 		return FALSE
-	var/ground_type = lowertext("[target.type]")
-	var/ground_name = lowertext(target.name)
+	var/ground_type = LOWER_TEXT(target.type)
+	var/ground_name = LOWER_TEXT(target.name)
 	if(findtext(ground_type, "basalt") || findtext(ground_type, "snow") || findtext(ground_type, "ice") || findtext(ground_type, "lava") || findtext(ground_type, "shale"))
 		return FALSE
 	return findtext(ground_type, "sand") || findtext(ground_type, "dirt") || findtext(ground_type, "soil") || findtext(ground_type, "grass") || findtext(ground_name, "sand") || findtext(ground_name, "dirt") || findtext(ground_name, "soil")
