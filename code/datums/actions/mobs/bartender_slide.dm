@@ -1,6 +1,8 @@
 #define BARTENDER_SLIDE_STEP_DELAY (0.5 SECONDS)
 #define BARTENDER_SLIDE_COMBAT_DELAY (0.2 SECONDS)
 #define BARTENDER_SLIDE_MAX_TABLES 10
+#define BARTENDER_SLIDE_SOUND_VOLUME 12
+#define BARTENDER_SLIDE_SOUND_RANGE 5
 #define BARTENDER_SLIDE_THROW_SPIN_DURATION (0.5 SECONDS)
 #define BARTENDER_SLIDE_BREAKABLE_FALL_DURATION (0.15 SECONDS)
 #define BARTENDER_SLIDE_MIN_FLOOR_TRAVEL 5
@@ -100,7 +102,6 @@
 	var/datum/component/bartender_slide/slide = container.AddComponent(/datum/component/bartender_slide, slide_direction, user.combat_mode)
 	// Start only after the component is fully registered. No placement timer.
 	if(!QDELETED(slide))
-		container.play_bartender_slide_launch_sound()
 		slide.slide_step()
 	StartCooldown()
 	return TRUE
@@ -131,8 +132,10 @@
 	var/turf/expected_turf
 	/// Timer for the next step, cancelled on pickup, movement or deletion.
 	var/step_timer
-	/// A positional, native repeating crawl sound belonging only to this slide.
+	/// A quiet, positional one-shot sound belonging only to this slide.
 	var/datum/sound_token/slide_sound
+	/// Once started, the sound must not restart on any subsequent tile.
+	var/slide_sound_started = FALSE
 	/// The actual tile remains the supporting table until the item reaches its edge.
 	var/turf/segment_turf
 	var/segment_start_x
@@ -248,12 +251,30 @@
 		return
 
 	segment_duration = max(world.tick_lag, segment_duration)
-	// Keep one token across all table boundaries (including partial tiles).
-	// Native repeat follows the moving container and can be stopped for every listener.
-	if(!slide_sound)
-		slide_sound = new(container, 'sound/effects/footstep/crawl1.ogg', _range = 5, _volume = 15, _falloff_distance = 1, _repeating = TRUE)
+	start_motion_sound(container)
 	animate(container, pixel_x = segment_end_x, pixel_y = segment_end_y, time = segment_duration, easing = LINEAR_EASING, flags = ANIMATION_END_NOW)
 	step_timer = addtimer(CALLBACK(src, reached_limit ? PROC_REF(stop_at_limit) : PROC_REF(cross_boundary)), segment_duration, TIMER_STOPPABLE)
+
+/// Start the movement cue once per launch, not once per tile.
+/datum/component/bartender_slide/proc/start_motion_sound(obj/item/reagent_containers/container)
+	if(slide_sound_started)
+		return
+	slide_sound_started = TRUE
+	var/motion_sound = container.bartender_slide_surface_sound()
+	if(!motion_sound)
+		// Other containers keep the single native movement cue, without crawling.
+		container.play_bartender_slide_launch_sound()
+		return
+	// A sound token can be cancelled immediately for every listener on fall,
+	// pickup or stop. Natural completion deletes it without restarting it.
+	slide_sound = new(container, motion_sound, _range = BARTENDER_SLIDE_SOUND_RANGE, _volume = BARTENDER_SLIDE_SOUND_VOLUME, _falloff_distance = 1, _delete_on_end = TRUE, _repeating = FALSE)
+	RegisterSignal(slide_sound, COMSIG_QDELETING, PROC_REF(on_slide_sound_deleted))
+
+/// Clear the token on natural completion or cancellation; retain the launch guard.
+/datum/component/bartender_slide/proc/on_slide_sound_deleted(datum/source)
+	SIGNAL_HANDLER
+	if(slide_sound == source)
+		slide_sound = null
 
 /// Stop upright on the tenth table; only a missing supporting surface still causes a fall.
 /datum/component/bartender_slide/proc/stop_at_limit()
@@ -437,7 +458,34 @@
 /obj/item/reagent_containers/proc/play_bartender_slide_slosh()
 	playsound(src, SFX_DEFAULT_LIQUID_SLOSH, LIQUID_SLOSHING_SOUND_VOLUME, vary = TRUE, ignore_walls = FALSE)
 
-/// Select one additional motion sound, never simulate a real throw or spill.
+/// The new wooden-counter foley applies only to the requested vessel types.
+/obj/item/reagent_containers/proc/bartender_slide_surface_sound()
+	var/static/list/vessel_types = typecacheof(list(
+		/obj/item/reagent_containers/cup/beaker,
+		/obj/item/reagent_containers/cup/bottle,
+		/obj/item/reagent_containers/cup/glass/bottle,
+		/obj/item/reagent_containers/cup/glass/waterbottle,
+		/obj/item/reagent_containers/cup/glass/drinkingglass,
+		/obj/item/reagent_containers/cup/glass/mug,
+		/obj/item/reagent_containers/cup/maunamug,
+		/obj/item/reagent_containers/cup/glass/coffee_cup,
+		/obj/item/reagent_containers/cup/glass/coffee,
+		/obj/item/reagent_containers/cup/glass/ice,
+		/obj/item/reagent_containers/cup/glass/sillycup,
+		/obj/item/reagent_containers/cup/glass/colocup,
+		/obj/item/reagent_containers/cup/soda_cans,
+		/obj/item/reagent_containers/cup/soup_pot,
+	))
+	if(!is_type_in_typecache(src, vessel_types))
+		return null
+	return pick(
+		'sound/items/handling/reagent_containers/bartender_slide/glass_slide_02.ogg',
+		'sound/items/handling/reagent_containers/bartender_slide/glass_slide_03.ogg',
+		'sound/items/handling/reagent_containers/bartender_slide/glass_slide_04.ogg',
+	)
+
+/// Legacy material cue, kept for unsupported vessels and as a placement fallback.
+
 /obj/item/reagent_containers/proc/bartender_slide_launch_sound()
 	if(istype(src, /obj/item/reagent_containers/cup/glass/shaker))
 		return 'sound/items/handling/materials/metal_drop.ogg'
@@ -543,6 +591,8 @@
 #undef BARTENDER_SLIDE_MIN_FLOOR_TRAVEL
 #undef BARTENDER_SLIDE_BREAKABLE_FALL_DURATION
 #undef BARTENDER_SLIDE_THROW_SPIN_DURATION
+#undef BARTENDER_SLIDE_SOUND_RANGE
+#undef BARTENDER_SLIDE_SOUND_VOLUME
 #undef BARTENDER_SLIDE_MAX_TABLES
 #undef BARTENDER_SLIDE_COMBAT_DELAY
 #undef BARTENDER_SLIDE_STEP_DELAY
