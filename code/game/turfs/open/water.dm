@@ -464,7 +464,7 @@
 /turf/open/floor/jacuzzi/examine(mob/user)
 	. = ..()
 	. += jacuzzi_rim_examine(src)
-	. += span_notice("Right-click with an empty open container to scoop up to 10 units of water.")
+	. += span_notice("Right-click with an open container to scoop up to 10 units of water at a time, even if it already contains other reagents.")
 	. += span_notice("Water: [water_amount]/[JACUZZI_CAPACITY] units. Use a crowbar to remove this module.")
 
 /turf/open/floor/jacuzzi/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
@@ -565,7 +565,7 @@
 /turf/open/water/hot_spring/jacuzzi/examine(mob/user)
 	. = ..()
 	. += jacuzzi_rim_examine(src)
-	. += span_notice("Right-click with an empty open container to scoop up to 10 units of water.")
+	. += span_notice("Right-click with an open container to scoop up to 10 units of water at a time, even if it already contains other reagents.")
 	. += span_notice("Water: [JACUZZI_CAPACITY]/[JACUZZI_CAPACITY] units. Use a crowbar to remove this module.")
 
 /turf/open/water/hot_spring/jacuzzi/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
@@ -622,13 +622,10 @@
 	to_chat(user, span_notice("You remove the jacuzzi module."))
 	return underlying
 
-/// Transfer at most ten units to an empty container and update this module only.
+/// Add water to the container and subtract only the volume it accepted.
 /proc/jacuzzi_scoop_water(turf/open/target, obj/item/container, mob/living/user)
 	if(!container.is_open_container() || !container.reagents)
 		to_chat(user, span_warning("You need an open container to scoop water."))
-		return ITEM_INTERACT_BLOCKING
-	if(container.reagents.total_volume > 0)
-		to_chat(user, span_warning("Empty the container before scooping water."))
 		return ITEM_INTERACT_BLOCKING
 	var/water = 0
 	if(istype(target, /turf/open/water/hot_spring/jacuzzi))
@@ -643,6 +640,7 @@
 		return ITEM_INTERACT_BLOCKING
 	var/amount = min(10, water, container.reagents.maximum_volume - container.reagents.total_volume)
 	if(amount <= 0)
+		to_chat(user, span_warning("The container is full."))
 		return ITEM_INTERACT_BLOCKING
 	// Primera's add_reagent returns the actual volume accepted, not a boolean.
 	var/transferred = container.reagents.add_reagent(/datum/reagent/water, amount)
